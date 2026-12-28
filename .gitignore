@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.db*
+*.checkpoints*
+.pytest_cache/
+.github/modernize/
+ENVIRONMENT_REPORT.md
+evaluation/results.json
+.env.*
+!.env.example
+*.py[cod]

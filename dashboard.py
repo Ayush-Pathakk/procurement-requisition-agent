@@ -8,7 +8,7 @@ def api(method, path, **kw):
     try:
         r = httpx.request(method, API + path, timeout=100, **kw)
     except httpx.HTTPError:
-        st.error("Cannot reach the backend. Start run.bat first."); st.stop()
+        st.error("Cannot reach the backend. Start the FastAPI server first."); st.stop()
     if r.is_error: st.error(r.json().get("detail", r.text)); st.stop()
     return r.json()
 

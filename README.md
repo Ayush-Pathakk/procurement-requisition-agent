@@ -1,67 +1,48 @@
 # Procurement Requisition Agent
 
-A simulated purchase-request workflow that extracts requisition details, checks supplier eligibility and budget through MCP, and routes requests for human approval. No purchase or payment is made.
+A simulated system for turning purchase requests into checked requisitions. It checks suppliers, stock and department budgets, then asks a human reviewer to approve or reject the request. All data is fictional.
 
-## Run locally on Windows
+## Getting started
 
-From the project root with Python 3.11 (64-bit):
+Use Python 3.11 and run these commands from the project folder:
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-lock.txt
-.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-The app works offline using a regex-based extractor. To use Groq instead, copy `.env.example` to `.env` and set `GROQ_API_KEY`. Set `OFFLINE_MODE=1` to force offline mode.
-
-Start the API and dashboard in separate terminals:
+Start the backend:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
+In a second terminal, start the dashboard:
+
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run dashboard.py --server.address 127.0.0.1 --server.port 8501
+.\.venv\Scripts\python.exe -m streamlit run dashboard.py
 ```
 
-Open the [dashboard](http://127.0.0.1:8501) or [API docs](http://127.0.0.1:8000/docs). Windows batch scripts are provided as optional shortcuts.
-
-## Architecture
-
-```mermaid
-flowchart LR
- Streamlit --> FastAPI --> LangGraph
- LangGraph -->|stdio| MCP[MCP server] --> DB[(SQLite)]
- LangGraph --> Groq
-```
-
-1. Extract request fields; ask for missing details.
-2. Check offers, supplier eligibility, stock, policies and budget with read-only MCP tools.
-3. Block invalid requests or pause for the required human reviewer.
-4. Recheck and reserve budget in a single transaction on approval.
-
-LangGraph persists checkpoints in `procurement.checkpoints`. SQLite stores requisitions, approvals and audit logs.
+Open [http://localhost:8501](http://localhost:8501) to try the app. Run it without a key for an offline regex-based demo, or copy `.env.example` to `.env` and add your Groq API key for LLM extraction.
 
 ## Example
 
-Submit: **Purchase 10 laptops for the engineering department with a maximum budget of INR 600,000.**
+Enter "Purchase 10 laptops for the engineering department with a maximum budget of INR 600,000."
 
-The workflow selects an eligible supplier and routes the request to the finance reviewer. Approval reserves the budget. Reviewer roles are simulated.
+The agent checks supplier eligibility, stock and budget, then routes the request for finance approval. Reviewer roles are simulated and no purchase or payment is made.
 
-## Tests and evaluation
+## How it works
+
+- Streamlit for the dashboard and FastAPI for the backend.
+- LangGraph for clarification, verification and human approval.
+- MCP tools for read-only supplier, product, budget and policy checks.
+- SQLite for requisitions, checkpoints and audit records.
+
+## Testing
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe evaluation\evaluate.py
 ```
 
-The test suite covers MCP calls, workflow persistence, clarification, idempotency, concurrent budget updates and error handling. The evaluation runs 26 offline scenarios and writes `evaluation/results.json`; it does not measure live LLM accuracy.
-
-## Limitations
-
-- Fictional suppliers, products, budgets and policies; one product type per request.
-- Simulated reviewer roles, without authentication. Single backend process only.
-- Offline evaluation tests workflow outcomes and routing, not live extraction accuracy or rate-limit handling.
-- Live model availability is not checked at startup.
-
-If the environment needs rebuilding, recreate `.venv` using the pinned requirements. Keep MCP below 2.0 (the server uses the 1.x API) and run commands from the project root.
+The evaluation covers 26 fictional scenarios in offline mode, not live LLM accuracy. The app is a single-process demo with simulated approvals, not a production purchasing system.

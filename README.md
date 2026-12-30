@@ -1,5 +1,7 @@
 # Procurement Requisition Agent
 
+**[Try the live interactive demo](https://ayush-procurement-agent.streamlit.app/)** — no login or API key required. All purchasing and approvals run in an isolated offline sandbox.
+
 A simulated system for turning purchase requests into checked requisitions. It checks suppliers, stock and department budgets, then asks a human reviewer to approve or reject the request. All data is fictional.
 
 ## Getting started

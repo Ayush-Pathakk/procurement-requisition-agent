@@ -46,3 +46,7 @@ The agent checks supplier eligibility, stock and budget, then routes the request
 ```
 
 The evaluation covers 26 fictional scenarios in offline mode, not live LLM accuracy. The app is a single-process demo with simulated approvals, not a production purchasing system.
+
+## Public demo (no key or backend server required)
+
+Run `python -m streamlit run demo.py` from the project root after installing the requirements. This entrypoint is compatible with Streamlit Community Cloud (Python 3.11) and starts the original FastAPI/LangGraph/MCP workflow in offline mode for each action, with separate temporary SQLite data per browser session. Requests and approvals are fictional; reset clears only the current session. No external LLM requests, purchase or payment occurs.
